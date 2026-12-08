@@ -32,10 +32,6 @@
   }
   .banner h1{font-size:40px;letter-spacing:1px;font-weight:800;line-height:1.25}
   .banner p{margin-top:14px;font-size:15px;color:var(--ink-2);max-width:520px;line-height:1.85}
-  .rings{position:absolute;right:-40px;top:-70px;width:520px;height:520px;opacity:.45;pointer-events:none;
-    -webkit-mask-image:linear-gradient(to bottom, #000 0%, #000 32%, transparent 52%);
-    mask-image:linear-gradient(to bottom, #000 0%, #000 32%, transparent 52%);}
-  .rings circle{fill:none;stroke:var(--brand);stroke-width:1.4}
 
   /* 布局 */
   .layout{display:grid;grid-template-columns:250px 1fr;gap:22px;align-items:start}
@@ -86,7 +82,9 @@
   details summary::-webkit-details-marker{display:none}
   details summary::before{content:"▶ ";font-size:11px;transition:.2s}
   details[open] summary::before{content:"▼ "}
-  details .example-body{padding:14px 16px;font-size:13.5px;color:var(--ink-2);background:#fbfcfa;border:1px solid var(--line);border-top:none;border-radius:0 0 10px 10px;line-height:1.85}
+  details[open] summary{border-radius:10px 10px 0 0;border-bottom:none}
+  details .example-body{padding:14px 16px;font-size:13.5px;color:var(--ink-2);background:#fbfcfa;border:1px solid var(--line);border-top:none;border-radius:0 0 10px 10px;line-height:1.85;white-space:pre-wrap}
+  details[open] .example-body{white-space:pre-line}
 
   .coach{
     background:#f4f7f1;border-left:3px solid var(--brand-2);border-radius:0 10px 10px 0;
@@ -147,11 +145,6 @@
 <div class="wrap">
 
   <header class="banner">
-    <svg class="rings" viewBox="0 0 520 520" aria-hidden="true">
-      <circle cx="360" cy="200" r="40"/><circle cx="360" cy="200" r="80"/><circle cx="360" cy="200" r="120"/>
-      <circle cx="360" cy="200" r="160"/><circle cx="360" cy="200" r="200"/><circle cx="360" cy="200" r="240"/>
-      <circle cx="360" cy="200" r="280"/><circle cx="360" cy="200" r="320"/>
-    </svg>
     <h1>我的职业资产地图</h1>
     <p>从一件真实的工作小事里，找出你解决了什么问题、练出了什么本事，以及换个地方还能怎么用。</p>
   </header>
@@ -223,9 +216,9 @@ const STEPS = [
     title:"有哪件事因为你，后来变得更顺了？",
     desc:"想想过去一年，挑一段你记得清楚的工作经历。",
     fields:[
-      {key:"event",label:"我选的这件事",max:110,rows:4}
+      {key:"event",label:"我选的这件事",max:110,rows:4,ph:"当时是什么工作？你遇到了什么情况？"}
     ],
-    example:"比如：我负责新产品推广，制定营销计划，推动每个人配合执行",
+    example:"我负责一个岗位的招聘。推荐的候选人在业务面试中反复卡在同一类问题上。",
     coach:"想不出案例时，回想新人经常来问你什么，或者同事遇到什么问题会想到你。"
   },
   {
@@ -233,12 +226,12 @@ const STEPS = [
     title:"你做了什么，让事情有了变化？",
     desc:"把经过拆成判断、行动和结果，写下你亲自做的部分。",
     fields:[
-      {key:"judgement",label:"我的发现或判断",max:85},
-      {key:"adjust",label:"我亲自做的调整",max:110},
-      {key:"change",label:"后来发生的变化",max:90},
-      {key:"evidence",label:"我能找到的依据（选填）",max:65}
+      {key:"judgement",label:"我的发现或判断",max:85,ph:"我留意到了什么？我怎么判断问题出在哪里？"},
+      {key:"adjust",label:"我亲自做的调整",max:110,ph:"我采取了什么行动？"},
+      {key:"change",label:"后来发生的变化",max:90,ph:"写下实际变化。还在进行的话，可以写「结果待验证」。"},
+      {key:"evidence",label:"我能找到的依据（选填）",max:65,ph:"例如一条反馈、一项数据或一份作品。"}
     ],
-    example:"我的发现或判断：选题不足\n我亲自做的调整：重新调整选题和数量\n后来发生的变化：大家更加愿意发挥\n我能找到的依据：自己想选题",
+    example:"我对照面试反馈，发现业务方说的「独立推进」其实是能协调多个团队。我和用人经理确认了典型场景，再调整筛选问题。后来，用人经理反馈有些候选人的经历更贴近岗位。",
     coach:"说清楚你为什么决定调整。想不起数字时，可以记录一条真实反馈或你观察到的具体变化。"
   },
   {
@@ -246,10 +239,10 @@ const STEPS = [
     title:"这件事里，你练出了什么本事？",
     desc:"把做法写成下次还能用的步骤，再用一句话说清楚它能解决什么问题。",
     fields:[
-      {key:"problem",label:"我能解决的问题",max:70},
-      {key:"method",label:"下次我还会怎么做",max:105}
+      {key:"problem",label:"我能解决的问题",max:70,ph:"例如：把模糊需求变成可核对的标准。"},
+      {key:"method",label:"下次我还会怎么做",max:105,ph:"先做什么，再怎么判断，最后怎么行动？"}
     ],
-    example:"我能解决的问题：拆解大方向，小选题每个人自己找\n下次我还会怎么做：先拆解大方向，对齐标准，定期复盘",
+    example:"我能把模糊需求变成可核对的标准。先找反馈里反复出现的分歧，再请需求方举一个具体场景，最后把要求改成可以核对的问题。",
     coach:"试试把岗位名称拿掉。遇到相似问题时，你会重复使用的判断或行动是什么？"
   },
   {
@@ -257,10 +250,10 @@ const STEPS = [
     title:"换个环境，这项本事还能怎么用？",
     desc:"选一个你关心的场景，想清楚可以复用的部分和需要补齐的条件。",
     fields:[
-      {key:"scene",label:"我想尝试的场景和做法",max:100},
-      {key:"need",label:"我需要具备的条件",max:75}
+      {key:"scene",label:"我想尝试的场景和做法",max:100,ph:"可以是一项新任务、一个新岗位或换到另一家公司。"},
+      {key:"need",label:"我需要具备的条件",max:75,ph:"例如认识需求确认人，或补上某类行业知识。"}
     ],
-    example:"我想尝试的场景和做法：在新公司做其他产品推广\n我需要具备的条件：有营销策划经验",
+    example:"我想把这套办法用在跨部门项目的需求确认上。我要先了解团队的业务，并找到有权确认交付标准的人。",
     coach:"把公司原有的系统、渠道和授权也考虑进去。换个地方，你需要重新获得什么？"
   },
   {
@@ -268,10 +261,10 @@ const STEPS = [
     title:"未来 30 天，你愿意做哪一件小事？",
     desc:"选一个你愿意继续使用的本事，安排一次具体尝试，或为已有成果补一条记录。",
     fields:[
-      {key:"action",label:"我的 30 天行动",max:105},
-      {key:"witness",label:"谁了解这项本事（选填）",max:55}
+      {key:"action",label:"我的 30 天行动",max:105,ph:""},
+      {key:"witness",label:"谁了解这项本事（选填）",max:55,ph:""}
     ],
-    example:"我的 30 天行动：新产品的推广\n谁了解这项本事：自己",
+    example:"下次收到模糊的跨部门需求时，我会用三个具体问题确认交付标准，请对方复核，并留下一份脱敏记录。",
     coach:"可以选一次手头已经有的工作机会。写清楚到时候要做什么、留下什么。"
   }
 ];
@@ -314,7 +307,7 @@ function render(){
   fields.innerHTML = s.fields.map(f=>`
     <div class="field">
       <label>${f.label}</label>
-      <textarea data-key="${f.key}" maxlength="${f.max}" rows="${f.rows||3}" placeholder="">${data[f.key]||""}</textarea>
+      <textarea data-key="${f.key}" maxlength="${f.max}" rows="${f.rows||3}" placeholder="${f.ph||""}">${data[f.key]||""}</textarea>
       <div class="counter"><span class="cur">${(data[f.key]||"").length}</span> / ${f.max}</div>
     </div>`).join("");
   fields.querySelectorAll("textarea").forEach(t=>{

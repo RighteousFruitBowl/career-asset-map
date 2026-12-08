@@ -119,6 +119,19 @@
   .result-actions{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap}
   .saved-tip{font-size:12.5px;color:var(--brand-2);margin-left:4px;align-self:center}
 
+  /* 邀请码门禁 */
+  .gate{position:fixed;inset:0;background:var(--bg);z-index:99;display:flex;align-items:center;justify-content:center;padding:22px}
+  .gate-card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:38px 40px;width:min(440px,100%)}
+  .gate-card h2{font-size:26px;font-weight:800;margin-bottom:8px}
+  .gate-sub{font-size:14px;color:var(--ink-2);margin-bottom:28px}
+  .gate-field{margin-bottom:18px}
+  .gate-field label{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
+  .gate-field label span{font-weight:400;color:var(--ink-2);font-size:12px}
+  .gate-field input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fcfdfb;font:inherit;font-size:14px}
+  .gate-field input:focus{outline:none;border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(61,107,74,.1)}
+  .gate-err{color:#c0392b;font-size:13px;min-height:20px;margin-bottom:8px}
+  .gate-tip{font-size:12px;color:#9aa69c;text-align:center;margin-top:18px}
+
   .hidden{display:none !important}
   .footnote{text-align:center;font-size:12px;color:#9aa69c;margin-top:30px}
 
@@ -142,7 +155,27 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+
+<!-- 邀请码门禁 -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <h2>我的职业资产地图</h2>
+    <p class="gate-sub">这是一个专属填写入口，请输入邀请码后开始</p>
+    <div class="gate-field">
+      <label>邀请码</label>
+      <input type="text" id="gateCode" placeholder="请输入邀请码" autocomplete="off">
+    </div>
+    <div class="gate-field">
+      <label>你的称呼 <span>（选填，方便我认出你）</span></label>
+      <input type="text" id="gateName" placeholder="例如：小冰" autocomplete="off">
+    </div>
+    <div class="gate-err" id="gateErr"></div>
+    <button class="btn-primary btn-wide" id="gateBtn" style="width:100%">进入</button>
+    <div class="gate-tip">邀请码由分享者单独提供，请勿外传</div>
+  </div>
+</div>
+
+<div class="wrap hidden" id="app">
 
   <header class="banner">
     <h1>我的职业资产地图</h1>
@@ -201,6 +234,7 @@
 const CONFIG = {
   resultTag: "个人成长档案 · 职业资产",   // 结果页小标签，可换成你的品牌/署名
   coachName: "卫宫教练提示",              // 教练提示的署名，换成你的名字
+  inviteCode: "WG2026",                   // 邀请码：改这里即可（可设多个，用逗号分隔）
   // 收集方式：
   //   "link"    → 跳到飞书表单填写（零配置，已开通，但学员要再填一遍）
   //   "api"     → 提交到云函数，数据自动进表（需部署 scf/index.js）
@@ -418,6 +452,37 @@ $("submitBtn").onclick = async ()=>{
     tip.textContent = "存档失败：" + e.message + "（可先用「复制工作案例」保存）";
   }
 };
+
+/* ============ 邀请码门禁 ============ */
+const GATE_KEY = "careerAssetMap_gate_v1";
+function checkGate(){
+  const code = $("gateCode").value.trim().toUpperCase();
+  const codes = CONFIG.inviteCode.split(/[,，]/).map(s=>s.trim().toUpperCase()).filter(Boolean);
+  if(codes.includes(code)){
+    const name = $("gateName").value.trim();
+    try{ localStorage.setItem(GATE_KEY, JSON.stringify({code,name})); }catch(e){}
+    data.name = name || ("学员·"+code);
+    save();
+    $("gate").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    render();
+    window.scrollTo({top:0});
+  }else{
+    $("gateErr").textContent = "邀请码不正确，请检查后重试";
+  }
+}
+$("gateBtn").onclick = checkGate;
+$("gateCode").addEventListener("keydown", e=>{ if(e.key==="Enter") checkGate(); });
+
+// 已验证过的直接放行
+try{
+  const passed = JSON.parse(localStorage.getItem(GATE_KEY)||"null");
+  if(passed && passed.code){
+    data.name = passed.name || ("学员·"+passed.code);
+    $("gate").classList.add("hidden");
+    $("app").classList.remove("hidden");
+  }
+}catch(e){}
 
 load();
 render();

@@ -317,10 +317,10 @@ const formPage = $("formPage"), resultPage = $("resultPage");
 const stepNav = $("stepNav"), fields = $("fields");
 
 function load(){
-  try{ const s = JSON.parse(localStorage.getItem(KEY)||"{}"); Object.assign(data,s.data||{}); if(typeof s.current==="number") current=s.current; }catch(e){}
+  try{ const s = JSON.parse(sessionStorage.getItem(KEY)||"{}"); Object.assign(data,s.data||{}); if(typeof s.current==="number") current=s.current; }catch(e){}
 }
 function save(){
-  localStorage.setItem(KEY, JSON.stringify({current,data}));
+  sessionStorage.setItem(KEY, JSON.stringify({current,data}));
 }
 
 function renderNav(){
@@ -463,7 +463,11 @@ function checkGate(){
   const codes = CONFIG.inviteCode.split(/[,，]/).map(s=>s.trim().toUpperCase()).filter(Boolean);
   if(codes.includes(code)){
     const name = $("gateName").value.trim();
-    try{ localStorage.setItem(GATE_KEY, JSON.stringify({code,name})); }catch(e){}
+    // 每次凭邀请码进入都从干净的第 1 步开始，清掉任何旧填写数据
+    try{ localStorage.removeItem(KEY); localStorage.removeItem(GATE_KEY); sessionStorage.removeItem(KEY); }catch(e){}
+    for(const k in data) delete data[k];
+    current = 0;
+    try{ sessionStorage.setItem(GATE_KEY, JSON.stringify({code,name})); }catch(e){}
     data.name = name || ("学员·"+code);
     save();
     $("gate").classList.add("hidden");
@@ -479,13 +483,16 @@ $("gateCode").addEventListener("keydown", e=>{ if(e.key==="Enter") checkGate(); 
 
 // 已验证过的直接放行
 try{
-  const passed = JSON.parse(localStorage.getItem(GATE_KEY)||"null");
+  const passed = JSON.parse(sessionStorage.getItem(GATE_KEY)||"null");
   if(passed && passed.code){
     data.name = passed.name || ("学员·"+passed.code);
     $("gate").classList.add("hidden");
     $("app").classList.remove("hidden");
   }
 }catch(e){}
+
+// 顺手清掉旧版本残留的 localStorage 数据，避免再跳到旧步骤
+try{ localStorage.removeItem(KEY); localStorage.removeItem(GATE_KEY); }catch(e){}
 
 load();
 render();
